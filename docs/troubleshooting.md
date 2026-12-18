@@ -3,15 +3,16 @@
 Start with the built-in probe - it reports most of the issues below:
 
 ```bash
-sudo ./install.sh --check
+curl -fsSL https://raw.githubusercontent.com/truenas-community-sysexts/cli-tools/main/get.sh \
+  | sudo bash -s -- --check
 ```
 
 ## `No release is approved for TrueNAS train <train> yet`
 
-`get.sh` (and `install.sh` or `uninstall.sh` run without `--release`) only
-uses a release that a hardware test approved for this box's TrueNAS train: the
-train is the major version from 26 on (every 27.x, RCs included) and
-major.minor before that (25.10). No release is approved for this train yet, so
+`get.sh` (and `install.sh` run without `--release`, or `uninstall.sh` piped to
+bash) only uses a release that a hardware test approved for this box's TrueNAS
+train: the train is the major version from 26 on (every 27.x, RCs included)
+and major.minor before that (25.10). No release is approved for this train yet, so
 it stopped rather than install something untested. The message lists the
 newest releases still waiting and links the open hardware-test issues; each
 issue title names its train. Testing one on this train and closing it as
@@ -36,17 +37,19 @@ curl -fsSL https://raw.githubusercontent.com/truenas-community-sysexts/cli-tools
 
 The PREINIT script re-activates the sysext on boot. If they're gone:
 
-1. `sudo ./install.sh --check` - look at the "PREINIT script registered" and
-   "PREINIT completed successfully this boot" lines.
+1. Run the `--check` probe above and look at the "PREINIT script registered"
+   and "PREINIT completed successfully this boot" lines.
 2. Inspect the boot log: `journalctl -b -t cli-tools-preinit`.
 3. Confirm the persistent copy exists: `ls /mnt/*/.config/cli-tools/`.
-4. If the registration is missing, re-run `install.sh`.
+4. If the registration is missing, re-run the `get.sh` one-liner above
+   without `--check`.
 
 ## The tools disappear after a TrueNAS update
 
 This is expected mid-update (`/usr` is reset) and the PREINIT script restores
-them on the next boot. If they don't come back, re-run `install.sh` - the
-persistent copy on the data pool is unaffected by updates.
+them on the next boot. If they don't come back, re-run the `get.sh` one-liner
+without `--check` - the persistent copy on the data pool is unaffected by
+updates.
 
 ## `install.sh` can't pick a pool
 
@@ -54,7 +57,8 @@ With multiple data pools and no existing config, the installer needs to be told
 where to persist:
 
 ```bash
-sudo ./install.sh --pool=<your-pool>
+curl -fsSL https://raw.githubusercontent.com/truenas-community-sysexts/cli-tools/main/get.sh \
+  | sudo bash -s -- --pool=<your-pool>
 ```
 
 The path must be `/mnt/<pool>/.config/cli-tools` (what the boot-time PREINIT
@@ -74,5 +78,10 @@ ldd /usr/bin/<tool>     # nothing should say "not found"
 
 ## A new build won't publish / `check-releases` fails to push
 
-Pushing `tracked-versions.json` back to `main` needs the `CHECK_BUILDS` secret
-(a PAT allowed to bypass the branch ruleset). See [build.md](build.md#automated-updates).
+`check-releases.yml` pushes `tracked-versions.json` back to `main` and
+dispatches the build with a short-lived token minted from the
+`sysext-ci-automation-app` GitHub App (secrets `CI_APP_ID` and
+`CI_APP_PRIVATE_KEY`). The app is on the branch ruleset's bypass list; the
+default `GITHUB_TOKEN` is not. If the token step or the push fails, check that
+both secrets are set and the app is still installed and on that bypass list.
+See [build.md](build.md#automated-updates).

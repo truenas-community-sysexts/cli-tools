@@ -17,6 +17,10 @@ GEMINI.md
 # macOS
 .DS_Store
 
+# Python bytecode (written by running the tests)
+__pycache__/
+*.pyc
+
 # Editors
 .vscode/
 .idea/

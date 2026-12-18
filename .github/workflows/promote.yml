@@ -182,7 +182,7 @@ jobs:
 
             if (!/^\d+(\.\d+)?$/.test(train)) {
               await github.rest.issues.createComment({ owner, repo, issue_number: issue.number,
-                body: `The train marker \`${train}\` is not a TrueNAS train key (e.g. 25.10 or 26). No change was made.` });
+                body: `The train marker \`${train}\` is not a TrueNAS train key (e.g. 25.10 or 27). No change was made.` });
               return;
             }
             const tracked = JSON.parse(require('fs').readFileSync('.github/tracked-versions.json', 'utf8'));

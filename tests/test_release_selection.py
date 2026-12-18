@@ -168,12 +168,16 @@ class NoCandidate(unittest.TestCase):
         # Newest first, drafts left out.
         self.assertLess(p.stderr.index(tag(14)), p.stderr.index(tag(12)))
         self.assertIn(f"https://github.com/{REPO}/issues?q=is%3Aissue+is%3Aopen"
-                      "+label%3Apreview-hardware-test", p.stderr)
+                      "+label%3Ahardware-test%2Cpreview-hardware-test", p.stderr)
 
-    def test_stable_box_is_pointed_at_stable_hardware_tests(self):
-        p = run_selection([release(tag(12), prerelease=True)], *STABLE)
-        self.assertNotEqual(p.returncode, 0)
-        self.assertIn("label%3Ahardware-test", p.stderr)
+    def test_every_box_is_pointed_at_both_labels(self):
+        # A 27 RC box is on the stable 27 train, whose issues are labelled
+        # hardware-test, so the version alone cannot pick one label.
+        for version, train in (STABLE, ("27.0.0-RC.1", "27"), ("27.0.1", "27")):
+            with self.subTest(version=version):
+                p = run_selection([release(tag(12), prerelease=True)], version, train)
+                self.assertNotEqual(p.returncode, 0)
+                self.assertIn("+label%3Ahardware-test%2Cpreview-hardware-test", p.stderr)
 
     def test_empty_release_list(self):
         p = run_selection([], *STABLE)

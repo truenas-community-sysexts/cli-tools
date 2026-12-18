@@ -62,11 +62,12 @@ Everything else is passed to `install.sh`, which accepts:
 Examples:
 
 ```bash
-sudo ./install.sh --pool=fast
-sudo ./install.sh --check
-sudo ./install.sh --dry-run
-sudo ./install.sh /tmp/cli-tools.raw
-sudo ./install.sh --release=v2026.08.21-r11
+GET=https://raw.githubusercontent.com/truenas-community-sysexts/cli-tools/main/get.sh
+curl -fsSL "$GET" | sudo bash -s -- --pool=fast
+curl -fsSL "$GET" | sudo bash -s -- --check
+curl -fsSL "$GET" | sudo bash -s -- --dry-run
+curl -fsSL "$GET" | sudo bash -s -- /tmp/cli-tools.raw
+curl -fsSL "$GET" | sudo bash -s -- --release=v2026.08.21-r11
 ```
 
 ## Persistence model
@@ -87,7 +88,11 @@ installer knows where to put the persistent copy. The PREINIT script scans
 
 ## Verifying
 
-`sudo ./install.sh --check` reports:
+```bash
+curl -fsSL https://raw.githubusercontent.com/truenas-community-sysexts/cli-tools/main/get.sh | sudo bash -s -- --check
+```
+
+The `--check` probe reports:
 
 - the activation symlink resolves to an image
 - the sysext is merged into `/usr`
