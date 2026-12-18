@@ -47,11 +47,24 @@ const context = { repo: { owner: 'truenas-community-sysexts', repo: 'cli-tools' 
 """
 
 
-def render(run="12", date="2026.09.20", open_issues=(), existing_labels=()):
+def render(run="12", date="2026.09.20", open_issues=(), existing_labels=(), trains=None):
+    """trains replaces the tracked list, for a channel no real train has."""
     env = dict(os.environ, RUN_NUMBER=run, BUILD_DATE=date)
-    return run_script(HARNESS, step_script("build.yml", STEP),
-                      {"open": list(open_issues),
-                       "existingLabels": list(existing_labels)}, env=env)
+    script = step_script("build.yml", STEP)
+    state = {"open": list(open_issues), "existingLabels": list(existing_labels)}
+    if trains is None:
+        return run_script(HARNESS, script, state, env=env)
+    path = "'.github/tracked-versions.json'"
+    assert script.count(path) == 1, "the step no longer reads tracked-versions.json once"
+    with tempfile.TemporaryDirectory() as tmp:
+        tracked = Path(tmp) / "tracked-versions.json"
+        tracked.write_text(json.dumps({"trains": trains}))
+        return run_script(HARNESS, script.replace(path, json.dumps(str(tracked))),
+                          state, env=env)
+
+
+PREVIEW_TRAINS = [{"key": "27", "name": "TrueNAS 27", "channel": "stable"},
+                  {"key": "28", "name": "TrueNAS 28 BETA", "channel": "preview"}]
 
 
 def open_issue(title, body="", labels=("hardware-test",), number=7):
@@ -92,12 +105,23 @@ class PerTrain(unittest.TestCase):
             f"Hardware test: cli-tools 2026.09.20 | any TrueNAS 25.10 system, no special hardware | {TAG}")
         self.assertEqual(
             self.by_train["27"]["title"],
-            f"Preview hardware test: cli-tools 2026.09.20 | any TrueNAS 27 RC system, no special hardware | {TAG}")
+            f"Hardware test: cli-tools 2026.09.20 | any TrueNAS 27 system, no special hardware | {TAG}")
 
     def test_labels_follow_the_channel(self):
         self.assertEqual(self.by_train["25.10"]["labels"], ["hardware-test"])
-        self.assertEqual(self.by_train["27"]["labels"], ["preview-hardware-test"])
-        self.assertEqual(sorted(l["name"] for l in self.out["labels"]),
+        self.assertEqual(self.by_train["27"]["labels"], ["hardware-test"])
+        self.assertEqual([l["name"] for l in self.out["labels"]], ["hardware-test"])
+
+    def test_preview_train_gets_the_preview_label_and_title(self):
+        out = render(trains=PREVIEW_TRAINS)
+        by_train = {re.search(r"<!-- train: (\S+) -->", i["body"]).group(1): i
+                    for i in out["issues"]}
+        self.assertEqual(by_train["27"]["labels"], ["hardware-test"])
+        self.assertEqual(by_train["28"]["labels"], ["preview-hardware-test"])
+        self.assertEqual(
+            by_train["28"]["title"],
+            f"Preview hardware test: cli-tools 2026.09.20 | any TrueNAS 28 BETA system, no special hardware | {TAG}")
+        self.assertEqual(sorted(l["name"] for l in out["labels"]),
                          ["hardware-test", "preview-hardware-test"])
 
     def test_existing_labels_are_fine(self):
@@ -115,8 +139,8 @@ class PerTrain(unittest.TestCase):
 
     def test_body_tells_the_tester_which_train(self):
         body = self.by_train["27"]["body"]
-        self.assertIn("approves it for **TrueNAS 27 RC** boxes only", body)
-        self.assertIn("on a TrueNAS 27 RC box", body)
+        self.assertIn("approves it for **TrueNAS 27** boxes only", body)
+        self.assertIn("on a TrueNAS 27 box", body)
         self.assertIn("TrueNAS 25.10 has its own issue for this release", body)
         self.assertIn("cat /etc/version                       # starts with 27.", body)
         self.assertIn("`verified-train: 27`", body)
@@ -163,10 +187,9 @@ class DuplicateCheck(unittest.TestCase):
         self.assertEqual(self.trains_created(open_issue("renamed", body)), ["27"])
 
     def test_open_issue_for_tag_and_train_by_title(self):
-        title = ("Preview hardware test: cli-tools 2026.09.20 | any TrueNAS 27 RC system, "
+        title = ("Hardware test: cli-tools 2026.09.20 | any TrueNAS 27 system, "
                  f"no special hardware | {TAG}")
-        self.assertEqual(self.trains_created(
-            open_issue(title, labels=("preview-hardware-test",))), ["25.10"])
+        self.assertEqual(self.trains_created(open_issue(title)), ["25.10"])
 
     def test_old_single_issue_covers_every_train(self):
         # The title format from before per-train issues (issue #11), and the
@@ -212,7 +235,7 @@ class ReleaseNotes(unittest.TestCase):
         self.assertIn(f"curl -fsSL {GET} | sudo bash -s -- --release={TAG}\n", notes)
         self.assertIn(f"curl -fsSL {GET} | sudo bash -s -- --check\n", notes)
         self.assertIn(f"curl -fsSL {GET} | sudo bash -s -- --uninstall\n", notes)
-        self.assertIn("A hardware test on a TrueNAS train (TrueNAS 25.10, TrueNAS 27 RC)", notes)
+        self.assertIn("A hardware test on a TrueNAS train (TrueNAS 25.10, TrueNAS 27)", notes)
         self.assertNotIn("releases/latest", notes)
 
     def test_notes_carry_no_approval(self):
