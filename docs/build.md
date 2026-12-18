@@ -128,6 +128,12 @@ release for it (promote.yml).
 - `apt` tools are **not** polled - they float with the pinned Debian suite and
   refresh on every rebuild.
 - `url` tools (no release API) are bumped manually.
+- A bump is held if the new release has no asset with the tracked `asset`
+  name; the run then fails and lists the release's assets. Update `asset`
+  in `tracked-versions.json` by hand, then run the check right away
+  (Actions > Check for New Releases > Run workflow) so the bump and the build
+  happen together. Until then the file pairs the old version with the new
+  asset name, and a manual `build.yml` run would 404.
 
 The push to `main` and the build dispatch use a short-lived token the workflow
 mints from the `sysext-ci-automation-app` GitHub App (secrets `CI_APP_ID` and
