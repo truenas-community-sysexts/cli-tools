@@ -12,7 +12,7 @@ from test_hardware_test_issue import TAG, render
 from test_promote import apply, close
 from test_release_selection import run_selection
 
-VERSIONS = {"25.10": "25.10.7", "27": "27.0.0-RC.1"}
+VERSIONS = {"25.10": "25.10.7", "27": "27.0.1"}
 
 
 def selected(releases, train):
@@ -25,7 +25,7 @@ class SignOffChain(unittest.TestCase):
         issues = render(run="12", date="2026.09.20")["issues"]
         self.issues = {}
         for iss in issues:
-            key = "27" if "TrueNAS 27 RC" in iss["title"] else "25.10"
+            key = "27" if "TrueNAS 27 " in iss["title"] else "25.10"
             self.issues[key] = dict(iss, number=len(self.issues) + 1,
                                     labels=[{"name": n} for n in iss["labels"]])
         self.releases = [release(TAG, prerelease=True), release(R11)]
