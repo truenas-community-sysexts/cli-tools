@@ -73,7 +73,7 @@ bundle_libs_for() {
     done < <(ldd "$elf" 2>/dev/null || true)
 
     # Loud failure if anything is unresolved against this build's libraries.
-    if ldd "$elf" 2>/dev/null | grep -q 'not found'; then
+    if grep -q 'not found' <<< "$(ldd "$elf" 2>/dev/null)"; then
         echo "::error title=bundle::${elf} has unresolved libraries:" >&2
         ldd "$elf" 2>/dev/null | grep 'not found' >&2 || true
         return 1

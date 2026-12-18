@@ -59,7 +59,7 @@ ldconfig
 
 # Report what merged, for the journal. A non-zero exit from `list` is not
 # fatal -- the refresh above is the operation that matters.
-if systemd-sysext list 2>/dev/null | awk '{print $1}' | grep -qx cli-tools; then
+if systemd-sysext list 2>/dev/null | awk '$1 == "cli-tools" {f = 1} END {exit !f}'; then
     log "cli-tools sysext merged into /usr"
 else
     log "WARNING: cli-tools sysext did not appear in 'systemd-sysext list' after refresh"
