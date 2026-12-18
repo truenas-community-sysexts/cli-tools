@@ -8,7 +8,7 @@ curl -fsSL https://raw.githubusercontent.com/truenas-community-sysexts/cli-tools
 
 `get.sh` (served from `main`) reads the TrueNAS version (`midclt call
 system.info`), derives the **train** (the major version from 26 on, so every
-26.x including betas is train `26`; major.minor before that, e.g. `25.10`),
+27.x including RCs is train `27`; major.minor before that, e.g. `25.10`),
 and picks the newest release **approved** for that train:
 
 - its notes carry `<!-- verified-train: <train> -->`, written when that
