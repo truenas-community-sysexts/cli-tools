@@ -63,3 +63,11 @@ release are listed in that release's notes.
   data-pool persistence, and PREINIT registration via `midclt`.
 - Lint workflow: shellcheck, actionlint, and tracked-versions schema validation.
 - Docs: install, build, architecture, troubleshooting.
+
+### Fixed
+- **`grep -q` no longer reads from a pipe under `pipefail`.** Checks that
+  piped a command into `grep -q` (the merge check in `install.sh --check`
+  and the PREINIT script, the PREINIT log and unmerge error checks in
+  `install.sh`, and the unresolved-library check in the apt-tool bundler)
+  could read a match as a failure. They now match in `awk` or give `grep` a
+  here-string.

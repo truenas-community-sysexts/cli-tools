@@ -54,7 +54,9 @@ do_check() {
     fi
 
     # 2. Sysext merged into /usr
-    if systemd-sysext list 2>/dev/null | awk '{print $1}' | grep -qx cli-tools; then
+    # awk reads all of its input: an early-exiting grep -q would SIGPIPE
+    # systemd-sysext, and pipefail would turn a match into a failure.
+    if systemd-sysext list 2>/dev/null | awk '$1 == "cli-tools" {f = 1} END {exit !f}'; then
         record_pass "Sysext merged into /usr"
     else
         record_warn "Sysext not currently merged" \
@@ -142,7 +144,7 @@ do_check() {
         if [ -z "$preinit_log" ]; then
             record_warn "No cli-tools-preinit entries this boot" \
                 "PREINIT may not be registered yet; reboot after install, or re-run install.sh"
-        elif printf '%s' "$preinit_log" | grep -q '^WARNING:'; then
+        elif grep -q '^WARNING:' <<< "$preinit_log"; then
             preinit_last=$(printf '%s' "$preinit_log" | grep '^WARNING:' | head -1)
             record_warn "PREINIT logged a warning this boot: ${preinit_last}" \
                 "see full log: journalctl -b -t cli-tools-preinit"
@@ -693,7 +695,7 @@ echo "Removing old cli-tools sysext symlink..."
 if_real rm -f /run/extensions/cli-tools.raw
 if [ "$DRY_RUN" != "1" ]; then
     UNMERGE_ERR=$(systemd-sysext unmerge 2>&1) || {
-        if printf '%s' "$UNMERGE_ERR" | grep -qi "no extensions"; then
+        if grep -qi "no extensions" <<< "$UNMERGE_ERR"; then
             true  # nothing was merged, harmless
         else
             echo "ERROR: systemd-sysext unmerge failed: ${UNMERGE_ERR}" >&2
