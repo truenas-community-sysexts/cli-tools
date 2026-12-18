@@ -166,8 +166,8 @@ if not candidates:
             t = r.get('tag_name', '?')
             mark = ' (prerelease)' if r.get('prerelease') else ''
             print(f'  {t}{mark}', file=sys.stderr)
-    # Both labels: the version cannot tell a stable train from a preview one
-    # (a 27 RC box is on the stable 27 train, labelled hardware-test).
+    # Both labels: the label follows the train's channel in tracked-versions.json,
+    # not the box's version (a 27 RC box is on the stable 27 train).
     print('Open hardware tests (each issue title names its train):', file=sys.stderr)
     print(f'  https://github.com/{repo}/issues?q=is%3Aissue+is%3Aopen+label%3Ahardware-test%2Cpreview-hardware-test', file=sys.stderr)
     sys.exit(1)
