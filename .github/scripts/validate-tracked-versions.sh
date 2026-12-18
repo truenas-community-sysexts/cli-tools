@@ -64,7 +64,7 @@ for i, t in enumerate(trains):
     # produce is tested against the shell function itself
     # (tests/test_release_selection.py), so the rule lives in one place.
     if not isinstance(key, str) or not re.match(r"^\d+(\.\d+)?$", key):
-        fail(f"{where}.key missing or malformed (got {key!r}); expected e.g. 25.10 or 26")
+        fail(f"{where}.key missing or malformed (got {key!r}); expected e.g. 25.10 or 27")
     if key in keys:
         fail(f"{where}.key {key!r} is listed twice")
     keys.add(key)

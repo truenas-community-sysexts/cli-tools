@@ -76,6 +76,12 @@ release are listed in that release's notes.
 - Docs: install, build, architecture, troubleshooting.
 
 ### Fixed
+- **The "Open hardware tests" link covers both labels.** With nothing
+  approved for its train, `get.sh`, `install.sh` and `uninstall.sh` picked
+  the `preview-hardware-test` label when the TrueNAS version was a BETA or
+  RC. A 27 RC box is on the stable 27 train, whose issues are labelled
+  `hardware-test`, so the link showed nothing. It now lists open issues with
+  either label.
 - **`grep -q` no longer reads from a pipe under `pipefail`.** Checks that
   piped a command into `grep -q` (the merge check in `install.sh --check`
   and the PREINIT script, the PREINIT log and unmerge error checks in
