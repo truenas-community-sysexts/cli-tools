@@ -54,9 +54,10 @@ jobs:
         run: |
           set -o pipefail
           CHANGED=0
+          STALE_ASSET=""
 
-          # Emit "name<TAB>repo<TAB>current_version" for each github tool.
-          while IFS=$'\t' read -r name repo current; do
+          # Emit "name<TAB>repo<TAB>current_version<TAB>asset" for each github tool.
+          while IFS=$'\t' read -r name repo current asset; do
             echo "=== ${name} (${repo}) tracked ${current} ==="
             if ! REL=$(curl -fsSL \
                   -H "Authorization: Bearer ${GH_TOKEN}" \
@@ -71,6 +72,13 @@ jobs:
             fi
             echo "  latest upstream: ${LATEST}"
             if [ "$LATEST" != "$current" ]; then
+              # Upstream can rename its assets (btop did at 1.4.5). Bumping the
+              # version alone would make the build 404, so hold the bump instead.
+              if ! printf '%s' "$REL" | jq -e --arg a "$asset" 'any(.assets[]?; .name == $a)' >/dev/null; then
+                echo "::error title=check::${name} ${LATEST} has no asset '${asset}'; set .tools.${name}.asset in tracked-versions.json to one of: $(printf '%s' "$REL" | jq -r '[.assets[]?.name] | join(", ")')"
+                STALE_ASSET="${STALE_ASSET} ${name}"
+                continue
+              fi
               echo "  -> bumping ${name}: ${current} -> ${LATEST}"
               tmp=$(mktemp)
               jq --arg name "$name" --arg latest "$LATEST" \
@@ -81,10 +89,11 @@ jobs:
             fi
           done < <(jq -r '.tools | to_entries[]
                           | select(.value.source=="github")
-                          | [.key, .value.repo, .value.version] | @tsv' \
+                          | [.key, .value.repo, .value.version, .value.asset] | @tsv' \
                           .github/tracked-versions.json)
 
           echo "changed=${CHANGED}" >> "$GITHUB_OUTPUT"
+          echo "stale_asset=${STALE_ASSET# }" >> "$GITHUB_OUTPUT"
 
       - name: Commit and push tracked-versions
         id: write
@@ -124,3 +133,13 @@ jobs:
               ref: 'main',
             });
             console.log('Dispatched build.yml after tool version bump');
+
+      # Last, so the other tools' bumps above still land. A failed run is what
+      # gets a human to update the asset name.
+      - name: Fail on held bumps
+        if: steps.check.outputs.stale_asset != ''
+        env:
+          STALE: ${{ steps.check.outputs.stale_asset }}
+        run: |
+          echo "::error title=check::bump held, asset name changed upstream: ${STALE}"
+          exit 1

@@ -128,6 +128,9 @@ release for it (promote.yml).
 - `apt` tools are **not** polled - they float with the pinned Debian suite and
   refresh on every rebuild.
 - `url` tools (no release API) are bumped manually.
+- A bump is held if the new release has no asset with the tracked `asset`
+  name; the run then fails and lists the release's assets. Update `asset`
+  in `tracked-versions.json` by hand and the next run bumps it.
 
 Pushing to `main` from this workflow requires a `CHECK_BUILDS` repository secret
 (a PAT for an actor allowed to bypass the branch ruleset); the default
