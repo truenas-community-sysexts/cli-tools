@@ -75,7 +75,7 @@ first beta ships, add it as a `preview` train.
   "debian": { "suite": "bookworm" },     // apt tools are built against this
   "tools": {
     "btop": { "source": "github", "repo": "aristocratos/btop",
-              "version": "v1.4.4", "asset": "btop-x86_64-linux-musl.tbz",
+              "version": "v1.4.8", "asset": "btop-x86_64-unknown-linux-musl.tar.gz",
               "extract": "btop/bin/btop", "bin": "btop" },
     "ncdu": { "source": "url", "version": "2.6",
               "url": "https://dev.yorhel.nl/download/ncdu-2.6-linux-x86_64.tar.gz",
@@ -129,6 +129,8 @@ release for it (promote.yml).
   refresh on every rebuild.
 - `url` tools (no release API) are bumped manually.
 
-Pushing to `main` from this workflow requires a `CHECK_BUILDS` repository secret
-(a PAT for an actor allowed to bypass the branch ruleset); the default
-`GITHUB_TOKEN` is used for read-only API calls.
+The push to `main` and the build dispatch use a short-lived token the workflow
+mints from the `sysext-ci-automation-app` GitHub App (secrets `CI_APP_ID` and
+`CI_APP_PRIVATE_KEY`). The app is on the branch ruleset's bypass list, so its
+token can push; the default `GITHUB_TOKEN` cannot, and is used only for the
+read-only upstream release queries.
