@@ -38,7 +38,7 @@ only. `tracked-versions.json` lists the supported trains:
 ```jsonc
 "trains": [
   { "key": "25.10", "name": "TrueNAS 25.10", "channel": "stable" },
-  { "key": "27", "name": "TrueNAS 27 RC", "channel": "preview" }
+  { "key": "27", "name": "TrueNAS 27", "channel": "stable" }
 ]
 ```
 
@@ -64,9 +64,9 @@ Why there is no publish-straight-to-Latest option: a full release without
 markers counts as approved for every train, so it would reach every box
 untested.
 
-TrueNAS 26 was renamed 27 at its first RC, so the preview train is `27`; the
-old `26` beta train gets no new issues. When TrueNAS 27.0 ships, make `27` a
-stable train and move the preview entry on to the next beta.
+TrueNAS 26 was renamed 27 at its first RC, and 27.0 has shipped, so `27` is a
+stable train; the old `26` beta train gets no new issues. When the next major's
+first beta ships, add it as a `preview` train.
 
 ## The source of truth: `tracked-versions.json`
 

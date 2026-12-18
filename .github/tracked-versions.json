@@ -10,15 +10,15 @@
     },
     {
       "key": "27",
-      "name": "TrueNAS 27 RC",
-      "channel": "preview"
+      "name": "TrueNAS 27",
+      "channel": "stable"
     }
   ],
   "tools": {
     "btop": {
       "source": "github",
       "repo": "aristocratos/btop",
-      "version": "v1.4.7",
+      "version": "v1.4.8",
       "asset": "btop-x86_64-unknown-linux-musl.tar.gz",
       "extract": "btop/bin/btop",
       "bin": "btop"
@@ -33,7 +33,7 @@
     "yq": {
       "source": "github",
       "repo": "mikefarah/yq",
-      "version": "v4.53.6",
+      "version": "v4.55.1",
       "asset": "yq_linux_amd64",
       "bin": "yq"
     },

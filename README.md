@@ -71,7 +71,7 @@ curl -fsSL https://raw.githubusercontent.com/truenas-community-sysexts/cli-tools
 
 ## Releases
 
-**Each release is approved per TrueNAS train.** The train is the major version from 26 on (every 26.x, betas included, is train `26`) and major.minor before that (`25.10`). A release starts as a pre-release with one hardware-test issue per supported train, and closing a train's issue as completed approves it for that train's boxes only. `get.sh` runs the install scripts of the newest release approved for your train, and that release's `install.sh` downloads its own `cli-tools.raw`. Full releases from before per-train approval count for every train. If no release is approved for your train yet, it stops and points at the open hardware tests instead of installing anything untested.
+**Each release is approved per TrueNAS train.** The train is the major version from 26 on (every 27.x release, RCs included, is train `27`; TrueNAS 26 was renamed 27 at its first RC) and major.minor before that (`25.10`). A release starts as a pre-release with one hardware-test issue per supported train, and closing a train's issue as completed approves it for that train's boxes only. `get.sh` runs the install scripts of the newest release approved for your train, and that release's `install.sh` downloads its own `cli-tools.raw`. Full releases from before per-train approval count for every train. If no release is approved for your train yet, it stops and points at the open hardware tests instead of installing anything untested.
 
 To install one exact release (this skips the approval check, which is how a tester installs a release under test):
 
