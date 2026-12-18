@@ -72,7 +72,7 @@ jobs:
             fi
             echo "  latest upstream: ${LATEST}"
             if [ "$LATEST" != "$current" ]; then
-              # Upstream can rename its assets (btop did at 1.4.5). Bumping the
+              # Upstream can rename its assets (btop did at 1.4.6 and 1.4.7). Bumping the
               # version alone would make the build 404, so hold the bump instead.
               if ! printf '%s' "$REL" | jq -e --arg a "$asset" 'any(.assets[]?; .name == $a)' >/dev/null; then
                 echo "::error title=check::${name} ${LATEST} has no asset '${asset}'; set .tools.${name}.asset in tracked-versions.json to one of: $(printf '%s' "$REL" | jq -r '[.assets[]?.name] | join(", ")')"

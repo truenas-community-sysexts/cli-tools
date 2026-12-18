@@ -130,7 +130,10 @@ release for it (promote.yml).
 - `url` tools (no release API) are bumped manually.
 - A bump is held if the new release has no asset with the tracked `asset`
   name; the run then fails and lists the release's assets. Update `asset`
-  in `tracked-versions.json` by hand and the next run bumps it.
+  in `tracked-versions.json` by hand, then run the check right away
+  (Actions > Check for New Releases > Run workflow) so the bump and the build
+  happen together. Until then the file pairs the old version with the new
+  asset name, and a manual `build.yml` run would 404.
 
 Pushing to `main` from this workflow requires a `CHECK_BUILDS` repository secret
 (a PAT for an actor allowed to bypass the branch ruleset); the default
