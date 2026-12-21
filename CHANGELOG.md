@@ -76,6 +76,14 @@ release are listed in that release's notes.
 - Docs: install, build, architecture, troubleshooting.
 
 ### Fixed
+- **The release picker stays well under sudo's argument limit.** TrueNAS
+  24.10 to 25.10 turn on sudo's `log_subcmds`, and the sudo they ship kills
+  any command with an argument of 4096 bytes or more (`sudo: argv[2]
+  mismatch`). The picker in `get.sh`, `install.sh` and `uninstall.sh` went to
+  `python3 -c` as one argument 12 bytes under that limit. It now runs as
+  `python3 -` from a quoted heredoc and reads the release pages from the file
+  named by `RELEASES_FILE`. A test holds every inline `-c` program in the
+  scripts under 2048 bytes.
 - **The "Open hardware tests" link covers both labels.** With nothing
   approved for its train, `get.sh`, `install.sh` and `uninstall.sh` picked
   the `preview-hardware-test` label when the TrueNAS version was a BETA or
