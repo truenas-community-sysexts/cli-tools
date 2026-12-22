@@ -85,3 +85,18 @@ dispatches the build with a short-lived token minted from the
 default `GITHUB_TOKEN` is not. If the token step or the push fails, check that
 both secrets are set and the app is still installed and on that bypass list.
 See [build.md](build.md#automated-updates).
+
+## An app is down after a reboot: `no such file or directory`
+
+`sudo docker inspect <container> --format '{{.State.Error}}'` names a file under `/usr`, often
+one of NVIDIA's. The container started while a boot script was merging a sysext, which takes the
+files of all merged sysexts away for a moment. Start it again from the Apps UI or with
+`sudo docker start <container>`.
+
+Current releases make Docker wait for the boot scripts, for at most 60 seconds. Every installed
+sysext from this org does this for all of them, so one up-to-date sysext is enough, as long as
+its boot script runs before Docker starts. To see whether Docker waited on this boot:
+
+```bash
+systemctl show docker.service -p ExecStartPre   # names ix-preinit.service
+```

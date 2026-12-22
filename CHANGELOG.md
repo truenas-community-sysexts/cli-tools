@@ -76,6 +76,13 @@ release are listed in that release's notes.
 - Docs: install, build, architecture, troubleshooting.
 
 ### Fixed
+- **Docker waits for the boot scripts, for at most 60 seconds**
+  (truenas-community-sysexts/.github#26). TrueNAS starts Docker while PREINIT
+  scripts still run. Merging a sysext at boot takes the files of all merged
+  sysexts away for a moment, and a container that starts just then can fail
+  ("no such file or directory") and stay down. The PREINIT script now makes
+  `docker.service` wait until all PREINIT scripts are done. After 60 seconds
+  Docker starts regardless, so a stuck script cannot keep apps down.
 - **The release picker stays well under sudo's argument limit.** TrueNAS
   24.10 to 25.10 turn on sudo's `log_subcmds`, and the sudo they ship kills
   any command with an argument of 4096 bytes or more (`sudo: argv[2]
